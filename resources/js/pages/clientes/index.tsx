@@ -3,7 +3,7 @@ import { type BreadcrumbItem, LinkProps } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
 import { Button } from "@/components/ui/button";
 import Pagination from '@/components/pagination';
-import { Building2Icon, MoreHorizontalIcon, PencilIcon, PlusIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react";
+import { BanIcon, Building2Icon, MoreHorizontalIcon, PencilIcon, PlusIcon, RotateCcwIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useEffect, useState } from 'react';
@@ -38,6 +38,7 @@ interface Cliente {
     telefonos: string;
     archivo_fisico: string;
     estado: string;
+    actividades_economicas_count: number;
 }
 
 interface ClientePagination {
@@ -74,6 +75,10 @@ export default function Index({ clientes, filters: initialFilters }: IndexProps)
             removeFinish();
         };
     }, []);
+
+    const [clienteToCancel, setClienteToCancel] = useState<number | null>(null);
+    
+    const [clienteToActive, setClienteToActive] = useState<number | null>(null);
 
     const [clienteToDelete, setClienteToDelete] = useState<number | null>(null);
 
@@ -164,24 +169,47 @@ export default function Index({ clientes, filters: initialFilters }: IndexProps)
                                                             </DropdownMenuTrigger>
                                                             <DropdownMenuContent className="w-40" align="end">
                                                                 <DropdownMenuGroup>
-                                                                    <DropdownMenuItem asChild>
-                                                                        <Link
-                                                                            href={`/clientes/${cliente.id}/edit`}
-                                                                            data={{ search: filters.search }}
+                                                                    {cliente.estado !== 'INACTIVO' && (
+                                                                        <>
+                                                                            <DropdownMenuItem asChild>
+                                                                                <Link
+                                                                                    href={`/clientes/${cliente.id}/edit`}
+                                                                                    data={{ search: filters.search }}
+                                                                                    className="flex items-center gap-2 cursor-pointer"
+                                                                                >
+                                                                                    <PencilIcon className="h-4 w-4" />
+                                                                                    <span>Editar</span>
+                                                                                </Link>
+                                                                            </DropdownMenuItem>
+                                                                            <DropdownMenuItem
+                                                                                variant="destructive"
+                                                                                onClick={() => setClienteToCancel(cliente.id)}
+                                                                                className="flex items-center gap-2 cursor-pointer"
+                                                                            >
+                                                                                <BanIcon className="h-4 w-4" />
+                                                                                <span>Inactivar</span>
+                                                                            </DropdownMenuItem>
+                                                                        </>
+                                                                    )}
+                                                                    {cliente.actividades_economicas_count === 0 && (
+                                                                        <DropdownMenuItem
+                                                                            variant="destructive"
+                                                                            onClick={() => setClienteToDelete(cliente.id)}
                                                                             className="flex items-center gap-2 cursor-pointer"
                                                                         >
-                                                                            <PencilIcon className="h-4 w-4" />
-                                                                            <span>Editar</span>
-                                                                        </Link>
-                                                                    </DropdownMenuItem>
-                                                                    <DropdownMenuItem
-                                                                        variant="destructive"
-                                                                        onClick={() => setClienteToDelete(cliente.id)}
-                                                                        className="flex items-center gap-2 cursor-pointer"
-                                                                    >
-                                                                        <Trash2Icon className="h-4 w-4" />
-                                                                        Eliminar
-                                                                    </DropdownMenuItem>
+                                                                            <Trash2Icon className="h-4 w-4" />
+                                                                            Eliminar
+                                                                        </DropdownMenuItem>
+                                                                    )}
+                                                                    {cliente.estado === 'INACTIVO' && (
+                                                                        <DropdownMenuItem
+                                                                            onClick={() => setClienteToActive(cliente.id)}
+                                                                            className="flex items-center gap-2 cursor-pointer"
+                                                                        >
+                                                                            <RotateCcwIcon className="h-4 w-4" />
+                                                                            <span>Reactivar</span>
+                                                                        </DropdownMenuItem>
+                                                                    )}
                                                                     <DropdownMenuItem>
                                                                         <Link
                                                                             href={`/clientes/${cliente.id}`}
@@ -191,7 +219,7 @@ export default function Index({ clientes, filters: initialFilters }: IndexProps)
                                                                             <Building2Icon className="h-4 w-4" />
                                                                             <span>Actividades</span>
                                                                         </Link>
-                                                                    </DropdownMenuItem>                                                                
+                                                                    </DropdownMenuItem>                                                                                                                           
                                                                 </DropdownMenuGroup>
                                                             </DropdownMenuContent>
                                                         </DropdownMenu>
@@ -219,6 +247,42 @@ export default function Index({ clientes, filters: initialFilters }: IndexProps)
                     </div>
                 )}                         
             </div>
+
+            <ConfirmDialog
+                open={clienteToCancel !== null}
+                onOpenChange={() => setClienteToCancel(null)}
+                title="¿Está seguro?"
+                description="El cliente será inactivado."
+                confirmText="Inactivar"
+                cancelText="Cancelar"
+                variant="cancel"
+                onConfirm={() => {
+                    if (clienteToCancel) {
+                        router.patch(`/clientes/${clienteToCancel}/inactivar`, {
+                            preserveScroll: true,
+                        });
+                    }
+                    setClienteToCancel(null);
+                }}
+            />
+
+            <ConfirmDialog
+                open={clienteToActive !== null}
+                onOpenChange={() => setClienteToActive(null)}
+                title="¿Está seguro?"
+                description="El cliente será reactivado."
+                confirmText="Reactivar"
+                cancelText="Cancelar"
+                variant="active"
+                onConfirm={() => {
+                    if (clienteToActive) {
+                        router.patch(`/clientes/${clienteToActive}/reactivar`, {
+                            preserveScroll: true,
+                        });
+                    }
+                    setClienteToActive(null);
+                }}
+            />
 
             <ConfirmDialog
                 open={clienteToDelete !== null}

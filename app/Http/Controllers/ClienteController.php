@@ -19,14 +19,19 @@ class ClienteController extends Controller
     {
         $search = trim($request->input('search', ''));
 
-
         $clientes = Cliente::with([
             'parroquia:id,nombre'
         ])
+        ->withCount('actividadesEconomicas')
         ->when($search, function ($query) use ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('clientes.documento', 'like', "%{$search}%")
-                ->orWhere('clientes.nombre', 'like', "%{$search}%");
+                ->orWhere('clientes.nombre', 'like', "%{$search}%")
+                ->orWhere('clientes.archivo_fisico', 'like', "%{$search}%")
+                ->orWhereHas('actividadesEconomicas', function ($actividad) use ($search) {
+                    $actividad->where('e_nombre_comercial', 'like', "%{$search}%")
+                        ->orWhere('v_placa', 'like', "%{$search}%");
+                });
             });
         })
         ->orderby('clientes.nombre')
@@ -144,6 +149,28 @@ class ClienteController extends Controller
         return redirect()->route('clientes.index', [
             'search' => trim($request->input('search', '')),
         ])->with('success', 'Cliente actualizado correctamente');
+    }
+
+    public function inactivar(Request $request, Cliente $cliente)
+    {
+        $cliente->update([
+            'estado' => 'INACTIVO'
+        ]);
+
+        return redirect()->route('clientes.index', [
+            'search' => trim($request->input('search', '')),
+        ])->with('success', 'Cliente inactivado correctamente');
+    }
+
+    public function reactivar(Request $request, Cliente $cliente)
+    {
+        $cliente->update([
+            'estado' => 'ACTIVO'
+        ]);
+
+        return redirect()->route('clientes.index', [
+            'search' => trim($request->input('search', '')),
+        ])->with('success', 'Cliente reactivado correctamente');
     }
 
     /**

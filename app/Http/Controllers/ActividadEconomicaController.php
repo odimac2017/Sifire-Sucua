@@ -192,6 +192,27 @@ class ActividadEconomicaController extends Controller
         ])->with('success', 'Actividad económica actualizada correctamente');
     }
 
+    public function traspaso(Request $request, ActividadEconomica $actividadEconomica)
+    {
+        $cliente = Cliente::with([
+            'parroquia:id,nombre'
+        ])
+        ->find($actividadEconomica->cliente_id);
+
+        $actividadEconomica->load([
+            'parroquia:id,nombre'
+        ]);
+
+        return inertia('actividadesEconomicas/traspaso', [            
+            'cliente' => $cliente,
+            'actividadEconomica' => $actividadEconomica,
+            'filters' => [
+                'search' => trim($request->input('search', '')),
+                'searchCliente' => trim($request->input('searchCliente', '')),
+            ],
+        ]);
+    }
+
     /**
      * Remove the specified resource from storage.
      */

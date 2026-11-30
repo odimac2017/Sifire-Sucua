@@ -35,24 +35,24 @@ class ParteEmergenciaController extends Controller
             : now()->year;
 
         $partesEmergencias = ParteEmergencia::with([
-            'categorias',
-            'parroquia:id,nombre',
-            'personal.user:id,avatar'
-        ])
-        ->when($search, function ($query) use ($search) {
-            $query->where(function ($q) use ($search) {
-                $q->where('numero', 'like', "%{$search}%")
-                ->orWhereHas('categorias', function ($categoria) use ($search) {
-                    $categoria->where('categoria1', 'like', "%{$search}%")
-                        ->orWhere('categoria2', 'like', "%{$search}%");
+                'categorias',
+                'parroquia:id,nombre',
+                'personal.user:id,avatar'
+            ])
+            ->when($search, function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('numero', 'like', "%{$search}%")
+                    ->orWhereHas('categorias', function ($categoria) use ($search) {
+                        $categoria->where('categoria1', 'like', "%{$search}%")
+                            ->orWhere('categoria2', 'like', "%{$search}%");
+                    });
                 });
-            });
-        })
-        ->whereYear('fecha_llamada', $year)
-        ->orderBy('fecha_llamada')
-        ->orderBy('secuencia')
-        ->paginate(10)
-        ->withQueryString();
+            })
+            ->whereYear('fecha_llamada', $year)
+            ->orderBy('fecha_llamada')
+            ->orderBy('secuencia')
+            ->paginate(10)
+            ->withQueryString();
         
         return inertia('partesEmergencias/index', [
             'partesEmergencias' => $partesEmergencias,

@@ -47,6 +47,7 @@ use App\Http\Controllers\ReportePrevencionController;
 use App\Http\Controllers\SolicitudInspeccionController;
 use App\Http\Controllers\TarifarioController;
 use App\Http\Controllers\TarifarioPeriodoController;
+use App\Http\Controllers\TraspasoController;
 use App\Http\Controllers\TurnoGuardiaController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -270,8 +271,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('partesconsignas/{parteConsigna}', [ParteConsignaController::class, 'destroy'])->name('partesconsignas.destroy');
     Route::get('/partesconsignas/{parte}/descargar', [ParteConsignaController::class, 'descargar'])->name('partesconsignas.descargar');
 
-
-
     Route::get('puestos', [PuestoController::class, 'index'])->name('puestos.index');
     Route::get('puestos/create', [PuestoController::class, 'create'])->name('puestos.create');
     Route::post('puestos', [PuestoController::class, 'store'])->name('puestos.store');
@@ -292,6 +291,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('clientes', [ClienteController::class, 'store'])->name('clientes.store');
     Route::get('clientes/{cliente}/edit', [ClienteController::class, 'edit'])->name('clientes.edit');
     Route::put('clientes/{cliente}', [ClienteController::class, 'update'])->name('clientes.update');
+    Route::patch('clientes/{cliente}/inactivar', [ClienteController::class, 'inactivar'])->name('clientes.inactivar');    
+    Route::patch('clientes/{cliente}/reactivar', [ClienteController::class, 'reactivar'])->name('clientes.reactivar');
     Route::delete('clientes/{cliente}', [ClienteController::class, 'destroy'])->name('clientes.destroy');
     Route::get('clientes/{cliente}', [ClienteController::class, 'show'])->name('clientes.show');
     Route::get('clientes/catastros/{cliente}', [ClienteController::class, 'catastro'])->name('clientes.catastro');
@@ -300,9 +301,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('actividadeseconomicas', [ActividadEconomicaController::class, 'store'])->name('actividadeseconomicas.store');
     Route::get('actividadeseconomicas/{actividadEconomica}/edit', [ActividadEconomicaController::class, 'edit'])->name('actividadeseconomicas.edit');
     Route::put('actividadeseconomicas/{actividadEconomica}', [ActividadEconomicaController::class, 'update'])->name('actividadeseconomicas.update');
-    Route::delete('actividadeseconomicas/{actividadEconomica}', [ActividadEconomicaController::class, 'destroy'])->name('actividadeseconomicas.destroy');
+    Route::delete('actividadeseconomicas/{actividadEconomica}', [ActividadEconomicaController::class, 'destroy'])->name('actividadeseconomicas.destroy');    
+    Route::get('actividadeseconomicas/traspaso/{actividadEconomica}', [ActividadEconomicaController::class, 'traspaso'])->name('actividadeseconomicas.traspaso');
     Route::get('actividadeseconomicas/{actividadEconomica}', [ActividadEconomicaController::class, 'show'])->name('actividadeseconomicas.show');
     
+    Route::get('traspasos/create/{actividadEconomicaId}', [TraspasoController::class, 'create'])->name('traspasos.create');
+    Route::post('traspasos', [TraspasoController::class, 'store'])->name('traspasos.store');
+
     Route::get('tarifarios', [TarifarioController::class, 'index'])->name('tarifarios.index');
     Route::get('tarifarios/create', [TarifarioController::class, 'create'])->name('tarifarios.create');
     Route::post('tarifarios', [TarifarioController::class, 'store'])->name('tarifarios.store');

@@ -11,6 +11,7 @@ import {
     BanIcon,
     XIcon,
     LockIcon,
+    ShieldCheckIcon,
 } from "lucide-react";
 
 interface ConfirmDialogProps {
@@ -20,7 +21,7 @@ interface ConfirmDialogProps {
     description?: string;
     confirmText?: string;
     cancelText?: string;
-    variant?: "delete" | "cancel" | "active" | "close";
+    variant?: "delete" | "cancel" | "active" | "close" | "confirm";
     onConfirm: () => void;
 }
 
@@ -59,6 +60,12 @@ export default function ConfirmDialog({
             iconBg: "bg-red-100",
             iconColor: "text-red-600",
             button: "!bg-red-600 hover:!bg-red-700"
+        },
+        confirm: {
+            icon: ShieldCheckIcon,
+            iconBg: "bg-blue-100",
+            iconColor: "text-blue-600",
+            button: "!bg-blue-600 hover:!bg-blue-700"
         },
     };
 

@@ -2,7 +2,7 @@ import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
 import { Button } from "@/components/ui/button";
-import { Building2Icon, Car, HistoryIcon, Home, IdCard, Mail, MapPin, MoreHorizontalIcon, PencilIcon, Phone, PlusIcon, Trash2Icon, TriangleAlertIcon, Undo2Icon, User2Icon } from 'lucide-react';
+import { ArrowRightLeft, Building2Icon, Car, HistoryIcon, Home, IdCard, Mail, MapPin, MoreHorizontalIcon, PencilIcon, Phone, PlusIcon, Trash2Icon, TriangleAlertIcon, Undo2Icon, User2Icon } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { useState } from 'react';
@@ -40,13 +40,14 @@ interface ActividadEconomica {
 }
 
 interface Cliente {
-    id: number,
-    documento: string,
-    nombre: string,
+    id: number;
+    documento: string;
+    nombre: string;
     parroquia?: Parroquia;
-    direccion: string,
-    telefonos: string,
-    email: string,
+    direccion: string;
+    telefonos: string;
+    email: string;
+    estado: string;
 }
 
 interface Props {
@@ -219,6 +220,18 @@ export default function Show({actividadesEconomicas, cliente, filters}: Props) {
                                                                 <Trash2Icon className="h-4 w-4" />
                                                                 Eliminar
                                                             </DropdownMenuItem>
+                                                            {cliente.estado !== 'INACTIVO' && (
+                                                                <DropdownMenuItem>
+                                                                    <Link
+                                                                        href={`/actividadeseconomicas/traspaso/${actividad.id}`}
+                                                                        data={{ search: search }}
+                                                                        className="flex items-center gap-2 cursor-pointer"
+                                                                    >
+                                                                        <ArrowRightLeft className="h-4 w-4" />
+                                                                        <span>Traspasar</span>
+                                                                    </Link>
+                                                                </DropdownMenuItem>
+                                                            )}
                                                             <DropdownMenuItem>
                                                                 <Link
                                                                     href={`/actividadeseconomicas/${actividad.id}`}

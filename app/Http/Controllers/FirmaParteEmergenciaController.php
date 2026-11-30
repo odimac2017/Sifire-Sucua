@@ -21,6 +21,7 @@ class FirmaParteEmergenciaController extends Controller
             : now()->year;
 
         $partesEmergencias = ParteEmergencia::with([
+                'categorias',
                 'parroquia:id,nombre',
                 'firmantes.personal'
             ])
@@ -31,8 +32,10 @@ class FirmaParteEmergenciaController extends Controller
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('numero', 'like', "%{$search}%")
-                    ->orWhere('categoria1', 'like', "%{$search}%")
-                    ->orWhere('categoria2', 'like', "%{$search}%");
+                    ->orWhereHas('categorias', function ($categoria) use ($search) {
+                        $categoria->where('categoria1', 'like', "%{$search}%")
+                            ->orWhere('categoria2', 'like', "%{$search}%");
+                    });
                 });
             })
             ->whereYear('fecha_llamada', $year)

@@ -107,6 +107,7 @@ class SolicitudInspeccionController extends Controller
 
             $cliente = Cliente::with(['parroquia'])
                 ->where('documento', $searchCliente)
+                ->where('estado', 'ACTIVO')
                 ->first();
 
             if ($cliente) {
