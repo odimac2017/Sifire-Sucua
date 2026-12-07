@@ -136,6 +136,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('permisosfuncionamientos/comprobarPermisoCasaRentera', [PermisoFuncionamientoController::class, 'comprobarPermisoCasaRentera'])->name('permisosfuncionamientos.comprobarPermisoCasaRentera');
     Route::post('/permisosfuncionamientos/{id}/firmar', [PermisoFuncionamientoController::class, 'firmar'])->name('permisosfuncionamientos.firmar');
     Route::get('permisosfuncionamientos/{permisoFuncionamiento}', [PermisoFuncionamientoController::class, 'show'])->name('permisosfuncionamientos.show');
+    Route::get('permisosfuncionamientos/{id}/descargarComprobante', [PermisoFuncionamientoController::class, 'descargarComprobante'])->name('permisosfuncionamientos.descargarComprobante');
     Route::get('/permisosfuncionamientos/{id}/descargar', [PermisoFuncionamientoController::class, 'descargar'])->name('permisosfuncionamientos.descargar');
     Route::post('permisosfuncionamientos/{permisoFuncionamiento}/reenviarCorreo', [PermisoFuncionamientoController::class, 'reenviarCorreo'])->name('permisosfuncionamientos.reenviarCorreo');
 

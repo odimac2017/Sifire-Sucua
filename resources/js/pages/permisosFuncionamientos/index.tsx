@@ -394,7 +394,7 @@ export default function Index({permisosFuncionamientos, totales, filters: initia
                                                             </DropdownMenuTrigger>
                                                             <DropdownMenuContent className="w-48" align="end">
                                                                 <DropdownMenuGroup>
-                                                                    {(permiso.estado === 'APROBADO' || permiso.estado === 'GENERADO') && (
+                                                                    {(permiso.estado === 'APROBADO' || permiso.estado === 'REALIZADO') && (
                                                                         <>
                                                                             {/* 📄 CREAR PERMISO */}
                                                                             <DropdownMenuItem asChild>
@@ -409,7 +409,7 @@ export default function Index({permisosFuncionamientos, totales, filters: initia
                                                                             </DropdownMenuItem>
                                                                         </>
                                                                     )}
-                                                                    {permiso.estado !== 'APROBADO' && permiso.estado !== 'GENERADO' && permiso.estado !== 'ANULADO' && (
+                                                                    {permiso.estado !== 'APROBADO' && permiso.estado !== 'REALIZADO' && permiso.estado !== 'ANULADO' && (
                                                                         <>
                                                                             <DropdownMenuItem asChild>
                                                                                 <Link 
@@ -443,7 +443,7 @@ export default function Index({permisosFuncionamientos, totales, filters: initia
                                                                                 </Link>
                                                                             </DropdownMenuItem>
                                                                         </>
-                                                                    )}
+                                                                    )}                                                                    
                                                                     {['ERROR_FIRMA', 'PENDIENTE'].includes(permiso.estado_firma) && (
                                                                         <DropdownMenuItem
                                                                             onClick={() => {
@@ -471,7 +471,18 @@ export default function Index({permisosFuncionamientos, totales, filters: initia
                                                                                     <DownloadIcon className="h-4 w-4" />
                                                                                     Descargar PDF
                                                                                 </a>
-                                                                            </DropdownMenuItem>                                                                            
+                                                                            </DropdownMenuItem>
+                                                                            {permiso.proceso_permiso?.tipo_permiso?.tipo_inspeccion_id === null && (
+                                                                                <DropdownMenuItem asChild>
+                                                                                    <a
+                                                                                        href={`/permisosfuncionamientos/${permiso.id}/descargarComprobante`}
+                                                                                        className="flex items-center gap-2 cursor-pointer"
+                                                                                    >
+                                                                                        <DownloadIcon className="h-4 w-4" />
+                                                                                        Comprobante
+                                                                                    </a>
+                                                                                </DropdownMenuItem>
+                                                                            )}                                                                                                                                    
                                                                             <DropdownMenuItem
                                                                                 onClick={() => reenviarCorreo(permiso)}
                                                                                 className="flex items-center gap-2 cursor-pointer"

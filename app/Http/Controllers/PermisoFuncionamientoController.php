@@ -462,6 +462,36 @@ class PermisoFuncionamientoController extends Controller
         ]);
     }
 
+    public function descargarComprobante($id)
+    {
+        $permisoFuncionamiento = PermisoFuncionamiento::findOrFail($id);
+
+        $fecha = Carbon::parse($permisoFuncionamiento->fecha_expedicion);
+        
+        $institucion = Institucion::first();
+
+        $plantilla = Plantilla::where('nombre', 'COMPROBANTE DE VISTO BUENO DE PLANOS')
+            ->where('predeterminado', 1)
+            ->first();
+
+        $vista = 'pdf.' . $plantilla->vista_blade;
+        
+        $pdf = Pdf::loadView($vista, compact('institucion','permisoFuncionamiento'));
+
+        if ($plantilla->tamano_papel != 'TAMAÑO PERSONAL') {
+            $pdf->setPaper($plantilla->tamano_papel, $plantilla->orientacion_papel ?? 'portrait');
+        } else {
+            $pdf->setPaper([
+                0,
+                0,
+                $plantilla->ancho,
+                $plantilla->alto
+            ], $plantilla->orientacion_papel ?? 'portrait');
+        }            
+
+        return $pdf->stream("Comprobante_Visto_Bueno_Planos_{$permisoFuncionamiento->numero_formateado}_{$fecha->year}.pdf"); 
+    }
+
     public function descargar($id)
     {
         $permisoFuncionamiento = PermisoFuncionamiento::findOrFail($id);

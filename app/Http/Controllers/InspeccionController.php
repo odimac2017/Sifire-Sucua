@@ -221,8 +221,8 @@ class InspeccionController extends Controller
                 ->whereHas('solicitudInspeccion', function ($query) {
                     $query->where('tipo_solicitud', 'RE');
                 })
-                ->sum('valor_inspeccion');
-
+                ->sum('valor_inspeccion'); 
+                
             $valorInspeccion = $solicitudInspeccion->procesoPermiso->inspeccionInicial->valor_inspeccion;
             $valorReinspeccion = $valorInspeccion * ($configuracion->porcentaje_reinspeccion / 100);
             $subtotal = $valorInspeccion + $valorReinspeccion + $valorReinspecciones;
